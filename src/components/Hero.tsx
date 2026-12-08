@@ -55,43 +55,48 @@ export function Hero({ videoSrc }: { videoSrc?: string }) {
   }, [videoSrc]);
 
   return (
-    <section className="relative flex h-svh min-h-[640px] flex-col overflow-hidden bg-black text-white">
-      {/* Photo base + video overlay, slow settle-in */}
-      <motion.div
-        className="absolute inset-0"
-        initial={{ scale: 1.08 }}
-        animate={play ? { scale: 1 } : { scale: 1.08 }}
-        transition={{ duration: 2.6, ease: EASE }}
-      >
-        <div className="absolute inset-0">
-          <Image
-            src="/hero.jpg"
-            alt="Bruno Fevereiro at his desk at night, coding beside a 3D printer and a shelf of books"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-[65%_center] sm:object-center"
-          />
-          {videoSrc && allowVideo && (
-            <video
-              src={videoSrc}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              aria-hidden
-              onPlaying={() => setVideoPlaying(true)}
-              className={`absolute inset-0 h-full w-full object-cover object-[65%_center] transition-opacity duration-1000 sm:object-center ${
-                videoPlaying ? "opacity-100" : "opacity-0"
-              }`}
+    <section className="relative flex h-svh min-h-[640px] flex-col overflow-hidden text-white">
+      {/* Everything visual (photo/video, vignette, grain) fades to transparent
+          at the bottom as one masked group, revealing the page background and
+          its grain underneath — a true cross-fade, no seam. */}
+      <div aria-hidden className="hero-media-fade absolute inset-0">
+        {/* Photo base + video overlay, slow settle-in */}
+        <motion.div
+          className="absolute inset-0"
+          initial={{ scale: 1.08 }}
+          animate={play ? { scale: 1 } : { scale: 1.08 }}
+          transition={{ duration: 2.6, ease: EASE }}
+        >
+          <div className="absolute inset-0">
+            <Image
+              src="/hero.jpg"
+              alt="Bruno Fevereiro at his desk at night, coding beside a 3D printer and a shelf of books"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-[65%_center] sm:object-center"
             />
-          )}
-        </div>
-      </motion.div>
+            {videoSrc && allowVideo && (
+              <video
+                src={videoSrc}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                aria-hidden
+                onPlaying={() => setVideoPlaying(true)}
+                className={`absolute inset-0 h-full w-full object-cover object-[65%_center] transition-opacity duration-1000 sm:object-center ${
+                  videoPlaying ? "opacity-100" : "opacity-0"
+                }`}
+              />
+            )}
+          </div>
+        </motion.div>
 
-      <div aria-hidden className="hero-vignette absolute inset-0" />
-      <div aria-hidden className="grain-live" />
+        <div className="hero-vignette absolute inset-0" />
+        <div className="grain-live" />
+      </div>
 
       {/* Display type: flanking the figure, photo breathing in between */}
       <div className="relative z-10 flex w-full flex-1 flex-col justify-center px-12 sm:px-36 lg:px-60">
@@ -104,7 +109,6 @@ export function Hero({ videoSrc }: { videoSrc?: string }) {
             <T text={ui.heroLine3} />
           </Line>
         </h1>
-
       </div>
 
       {/* Bio + scroll cue, kept low where the frame is darkest.
@@ -129,7 +133,10 @@ export function Hero({ videoSrc }: { videoSrc?: string }) {
             className="group order-first shrink-0 text-center text-[0.7rem] leading-relaxed tracking-[0.35em] text-white/70 uppercase sm:order-none sm:text-right"
           >
             {/* Points at the figure in the footage: "that's me" */}
-            <span aria-hidden className="mb-1 inline-block text-base text-white/70">
+            <span
+              aria-hidden
+              className="mb-1 inline-block text-base text-white/70"
+            >
               ↖
             </span>
             <br />
