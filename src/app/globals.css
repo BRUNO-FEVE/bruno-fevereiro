@@ -30,17 +30,20 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Faint film grain over everything, so every page shares the hero's texture */
-body::after {
+/* Site-wide background grain: the same animated emulsion as the hero video,
+   pinned to the viewport *behind* the content (z-index -1) so the page
+   background moves like film while text and images stay crisp on top. */
+body::before {
   content: "";
   position: fixed;
-  inset: 0;
-  z-index: 50;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 300px 300px;
-  mix-blend-mode: overlay;
-  opacity: 0.07;
+  inset: -100%;
+  z-index: -1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1.6' intercept='-0.52'/%3E%3CfeFuncG type='linear' slope='1.6' intercept='-0.52'/%3E%3CfeFuncB type='linear' slope='1.6' intercept='-0.52'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  mix-blend-mode: hard-light;
+  opacity: 0.12;
   pointer-events: none;
+  animation: film-grain 0.6s steps(1, end) infinite;
 }
 
 ::selection {
@@ -67,6 +70,13 @@ video {
   opacity: 0.35;
   pointer-events: none;
   animation: film-grain 0.6s steps(1, end) infinite;
+}
+
+/* Hero picture stack (photo/video + vignette + grain) fades to transparent
+   at the bottom, uncovering the page background + its grain beneath. */
+.hero-media-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
 }
 
 @keyframes film-grain {
@@ -101,6 +111,7 @@ video {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  body::before,
   .grain-live {
     animation: none;
   }
@@ -130,7 +141,14 @@ video {
   background:
     linear-gradient(rgba(10, 10, 10, 0.66), rgba(10, 10, 10, 0.66)),
     radial-gradient(ellipse at center, transparent 22%, rgba(0, 0, 0, 0.94) 100%),
-    linear-gradient(to top, #0a0a0a 2%, rgba(10, 10, 10, 0.6) 14%, transparent 34%),
+    linear-gradient(
+      to top,
+      #0a0a0a 3%,
+      rgba(10, 10, 10, 0.85) 12%,
+      rgba(10, 10, 10, 0.55) 24%,
+      rgba(10, 10, 10, 0.2) 36%,
+      transparent 48%
+    ),
     linear-gradient(to bottom, rgba(0, 0, 0, 0.35), transparent 22%);
   pointer-events: none;
 }
